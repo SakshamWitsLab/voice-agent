@@ -1,0 +1,31 @@
+# Voice agent service + bundled studio.
+#   cp .env.example .env      # add the keys you have
+#   make build                # builds the studio into web/dist
+#   docker compose up --build
+# Then open http://localhost:8787
+services:
+  voice-agent:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: voice-agent:local
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    environment:
+      VOICE_ROOT: /app
+    volumes:
+      # Optional: serve the built studio from the same process.
+      - ./web/dist:/app/web/dist:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8787/api/health')",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3

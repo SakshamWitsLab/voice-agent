@@ -1,0 +1,382 @@
+{
+  "_meta": {
+    "note": "The provider catalog. The UI is rendered entirely from this file; adding a provider is a JSON entry plus (for a new wire format) one adapter function.",
+    "prices": "Approximate public list prices, USD. STT per minute, LLM per 1M tokens (in/out), TTS per 1M characters. Used for the cost estimate only.",
+    "wires": {
+      "openai": "OpenAI-compatible HTTP (also Ollama, llama.cpp, vLLM, Groq, Gemini compat, OpenRouter)",
+      "anthropic": "Anthropic Messages API",
+      "deepgram": "Deepgram raw-audio listen endpoint",
+      "elevenlabs": "ElevenLabs STT / TTS",
+      "cartesia": "Cartesia bytes endpoint",
+      "edge": "edge-tts, keyless Microsoft neural voices",
+      "browser": "Client-side Web Speech API (no server call)",
+      "mock": "Deterministic local stub, no network"
+    }
+  },
+  "stt": [
+    {
+      "id": "groq",
+      "label": "Groq Whisper",
+      "kind": "api",
+      "wire": "openai",
+      "base_url": "https://api.groq.com/openai/v1",
+      "key_env": "GROQ_API_KEY",
+      "docs": "https://console.groq.com/docs/speech-to-text",
+      "blurb": "Fastest hosted Whisper. Best default for latency.",
+      "models": [
+        { "id": "whisper-large-v3-turbo", "label": "whisper-large-v3-turbo", "price": 0.00067, "price_unit": "min" },
+        { "id": "whisper-large-v3", "label": "whisper-large-v3", "price": 0.00185, "price_unit": "min" }
+      ],
+      "supports": ["language_auto", "translate"]
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "kind": "api",
+      "wire": "openai",
+      "base_url": "https://api.openai.com/v1",
+      "key_env": "OPENAI_API_KEY",
+      "docs": "https://platform.openai.com/docs/guides/speech-to-text",
+      "blurb": "Whisper and the newer gpt-4o transcription models.",
+      "models": [
+        { "id": "gpt-4o-mini-transcribe", "label": "gpt-4o-mini-transcribe", "price": 0.003, "price_unit": "min" },
+        { "id": "gpt-4o-transcribe", "label": "gpt-4o-transcribe", "price": 0.006, "price_unit": "min" },
+        { "id": "whisper-1", "label": "whisper-1", "price": 0.006, "price_unit": "min" }
+      ],
+      "supports": ["language_auto"]
+    },
+    {
+      "id": "deepgram",
+      "label": "Deepgram",
+      "kind": "api",
+      "wire": "deepgram",
+      "base_url": "https://api.deepgram.com/v1/listen",
+      "key_env": "DEEPGRAM_API_KEY",
+      "docs": "https://developers.deepgram.com/docs",
+      "blurb": "Low-latency Nova models with smart formatting and diarization.",
+      "models": [
+        { "id": "nova-3", "label": "nova-3", "price": 0.0043, "price_unit": "min" },
+        { "id": "nova-2", "label": "nova-2", "price": 0.0043, "price_unit": "min" }
+      ],
+      "supports": ["language_auto", "diarize"]
+    },
+    {
+      "id": "elevenlabs",
+      "label": "ElevenLabs Scribe",
+      "kind": "api",
+      "wire": "elevenlabs",
+      "base_url": "https://api.elevenlabs.io/v1/speech-to-text",
+      "key_env": "ELEVENLABS_API_KEY",
+      "docs": "https://elevenlabs.io/docs/capabilities/speech-to-text",
+      "blurb": "Scribe v1. Strong on accents and noisy audio.",
+      "models": [
+        { "id": "scribe_v1", "label": "scribe_v1", "price": 0.0037, "price_unit": "min" }
+      ],
+      "supports": ["language_auto", "diarize"]
+    },
+    {
+      "id": "browser",
+      "label": "Browser (Web Speech)",
+      "kind": "client",
+      "wire": "browser",
+      "key_env": null,
+      "docs": "https://developer.mozilla.org/docs/Web/API/SpeechRecognition",
+      "blurb": "Transcribes in the tab. Zero keys, zero cost, Chrome/Safari only.",
+      "models": [{ "id": "web-speech", "label": "Web Speech API", "price": 0, "price_unit": "min" }],
+      "supports": ["language_auto"]
+    },
+    {
+      "id": "faster-whisper",
+      "label": "faster-whisper (local)",
+      "kind": "oss",
+      "wire": "openai",
+      "base_url": "http://localhost:8001/v1",
+      "key_env": null,
+      "docs": "https://github.com/SYSTRAN/faster-whisper",
+      "blurb": "Self-hosted Whisper via an OpenAI-compatible server. Runs offline.",
+      "models": [
+        { "id": "large-v3", "label": "large-v3", "price": 0, "price_unit": "min" },
+        { "id": "distil-large-v3", "label": "distil-large-v3", "price": 0, "price_unit": "min" }
+      ],
+      "supports": ["language_auto", "offline"]
+    },
+    {
+      "id": "mock",
+      "label": "Mock transcript",
+      "kind": "local",
+      "wire": "mock",
+      "key_env": null,
+      "docs": "",
+      "blurb": "Returns a scripted sentence so the pipeline always completes.",
+      "models": [{ "id": "mock-1", "label": "mock-1", "price": 0, "price_unit": "min" }],
+      "supports": []
+    }
+  ],
+  "llm": [
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "kind": "api",
+      "wire": "openai",
+      "base_url": "https://api.openai.com/v1",
+      "key_env": "OPENAI_API_KEY",
+      "docs": "https://platform.openai.com/docs/models",
+      "blurb": "Reliable general-purpose models.",
+      "models": [
+        { "id": "gpt-4o-mini", "label": "gpt-4o-mini", "price_in": 0.15, "price_out": 0.6 },
+        { "id": "gpt-4.1-mini", "label": "gpt-4.1-mini", "price_in": 0.4, "price_out": 1.6 },
+        { "id": "gpt-4o", "label": "gpt-4o", "price_in": 2.5, "price_out": 10.0 },
+        { "id": "o4-mini", "label": "o4-mini", "price_in": 1.1, "price_out": 4.4 }
+      ],
+      "supports": ["tools", "json"]
+    },
+    {
+      "id": "groq",
+      "label": "Groq",
+      "kind": "api",
+      "wire": "openai",
+      "base_url": "https://api.groq.com/openai/v1",
+      "key_env": "GROQ_API_KEY",
+      "docs": "https://console.groq.com/docs/models",
+      "blurb": "Open-weight models at very high tokens/sec.",
+      "models": [
+        { "id": "llama-3.3-70b-versatile", "label": "llama-3.3-70b", "price_in": 0.59, "price_out": 0.79 },
+        { "id": "llama-3.1-8b-instant", "label": "llama-3.1-8b", "price_in": 0.05, "price_out": 0.08 },
+        { "id": "openai/gpt-oss-120b", "label": "gpt-oss-120b", "price_in": 0.15, "price_out": 0.75 }
+      ],
+      "supports": ["tools", "json"]
+    },
+    {
+      "id": "gemini",
+      "label": "Google Gemini",
+      "kind": "api",
+      "wire": "openai",
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "key_env": "GEMINI_API_KEY",
+      "docs": "https://ai.google.dev/gemini-api/docs",
+      "blurb": "Long context, cheap flash tiers, native audio understanding.",
+      "models": [
+        { "id": "gemini-3.8-flash", "label": "gemini-3.8-flash", "price_in": 0.75, "price_out": 3.75 },
+        { "id": "gemini-3.6-flash", "label": "gemini-3.6-flash", "price_in": 0.75, "price_out": 3.75 },
+        { "id": "gemini-3.5-flash-lite", "label": "gemini-3.5-flash-lite", "price_in": 0.3, "price_out": 2.5 },
+        { "id": "gemini-3.1-flash-lite", "label": "gemini-3.1-flash-lite", "price_in": 0.25, "price_out": 1.5 },
+        { "id": "gemini-3.1-pro-preview", "label": "gemini-3.1-pro-preview", "price_in": 2.0, "price_out": 12.0 },
+        { "id": "gemini-3-flash-preview", "label": "gemini-3-flash-preview", "price_in": 0.5, "price_out": 3.0 },
+        { "id": "gemini-4-hydrogen", "label": "gemini-4-hydrogen", "price_in": 1.5, "price_out": 7.5 },
+        { "id": "gemini-4-neon", "label": "gemini-4-neon", "price_in": 3.0, "price_out": 15.0 },
+        { "id": "gemini-4-carbon", "label": "gemini-4-carbon", "price_in": 4.0, "price_out": 20.0 },
+        { "id": "gemini-2.5-flash-lite", "label": "gemini-2.5-flash-lite", "price_in": 0.1, "price_out": 0.4 }
+      ],
+      "supports": ["tools", "json", "audio_in"]
+    },
+    {
+      "id": "anthropic",
+      "label": "Anthropic",
+      "kind": "api",
+      "wire": "anthropic",
+      "base_url": "https://api.anthropic.com",
+      "key_env": "ANTHROPIC_API_KEY",
+      "docs": "https://docs.anthropic.com",
+      "blurb": "Claude models. Strong instruction following.",
+      "models": [
+        { "id": "claude-haiku-4-5", "label": "claude-haiku-4-5", "price_in": 1.0, "price_out": 5.0 },
+        { "id": "claude-sonnet-4-5", "label": "claude-sonnet-4-5", "price_in": 3.0, "price_out": 15.0 }
+      ],
+      "supports": ["tools", "long_context"]
+    },
+    {
+      "id": "openrouter",
+      "label": "OpenRouter",
+      "kind": "api",
+      "wire": "openai",
+      "base_url": "https://openrouter.ai/api/v1",
+      "key_env": "OPENROUTER_API_KEY",
+      "docs": "https://openrouter.ai/models",
+      "blurb": "One key, hundreds of models across vendors.",
+      "models": [
+        { "id": "openai/gpt-4o-mini", "label": "gpt-4o-mini", "price_in": 0.15, "price_out": 0.6 },
+        { "id": "meta-llama/llama-3.3-70b-instruct", "label": "llama-3.3-70b", "price_in": 0.12, "price_out": 0.3 },
+        { "id": "qwen/qwen-2.5-72b-instruct", "label": "qwen-2.5-72b", "price_in": 0.35, "price_out": 0.4 }
+      ],
+      "supports": ["tools", "json"]
+    },
+    {
+      "id": "ollama",
+      "label": "Ollama (local)",
+      "kind": "oss",
+      "wire": "openai",
+      "base_url": "http://localhost:11434/v1",
+      "key_env": null,
+      "docs": "https://ollama.com",
+      "blurb": "Fully offline. Also covers llama.cpp and vLLM servers.",
+      "models": [
+        { "id": "llama3.2", "label": "llama3.2", "price_in": 0, "price_out": 0 },
+        { "id": "qwen2.5", "label": "qwen2.5", "price_in": 0, "price_out": 0 },
+        { "id": "phi4", "label": "phi4", "price_in": 0, "price_out": 0 }
+      ],
+      "supports": ["offline", "tools"]
+    },
+    {
+      "id": "mock",
+      "label": "Mock reply",
+      "kind": "local",
+      "wire": "mock",
+      "key_env": null,
+      "docs": "",
+      "blurb": "Canned persona reply. Keeps the loop closed without keys.",
+      "models": [{ "id": "mock-1", "label": "mock-1", "price_in": 0, "price_out": 0 }],
+      "supports": []
+    }
+  ],
+  "tts": [
+    {
+      "id": "elevenlabs",
+      "label": "ElevenLabs",
+      "kind": "api",
+      "wire": "elevenlabs",
+      "base_url": "https://api.elevenlabs.io/v1",
+      "key_env": "ELEVENLABS_API_KEY",
+      "docs": "https://elevenlabs.io/docs/capabilities/text-to-speech",
+      "blurb": "Most expressive voices. Turbo v2.5 for low latency.",
+      "models": [
+        { "id": "eleven_turbo_v2_5", "label": "turbo v2.5", "price": 220 },
+        { "id": "eleven_flash_v2_5", "label": "flash v2.5", "price": 220 },
+        { "id": "eleven_multilingual_v2", "label": "multilingual v2", "price": 220 }
+      ],
+      "voices": [
+        { "id": "21m00Tcm4TlvDq8ikWAM", "label": "Rachel", "tags": ["en", "warm"] },
+        { "id": "EXAVITQu4vr4xnSDxMaL", "label": "Bella", "tags": ["en", "bright"] },
+        { "id": "pNInz6obpgDQGcFmaJgB", "label": "Adam", "tags": ["en", "deep"] },
+        { "id": "ErXwobaYiN019PkySvjV", "label": "Antoni", "tags": ["en", "calm"] },
+        { "id": "JBFqnCBsd6RMkjVDRZzb", "label": "George", "tags": ["en-gb", "narration"] },
+        { "id": "AZnzlk1XvdvUeBnXmlld", "label": "Domi", "tags": ["en", "confident"] }
+      ],
+      "supports": ["streaming", "dynamic_voices", "multilingual"]
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI TTS",
+      "kind": "api",
+      "wire": "openai",
+      "base_url": "https://api.openai.com/v1",
+      "key_env": "OPENAI_API_KEY",
+      "docs": "https://platform.openai.com/docs/guides/text-to-speech",
+      "blurb": "gpt-4o-mini-tts accepts a style instruction prompt.",
+      "models": [
+        { "id": "gpt-4o-mini-tts", "label": "gpt-4o-mini-tts", "price": 12 },
+        { "id": "tts-1", "label": "tts-1", "price": 15 },
+        { "id": "tts-1-hd", "label": "tts-1-hd", "price": 30 }
+      ],
+      "voices": [
+        { "id": "alloy", "label": "Alloy", "tags": ["neutral"] },
+        { "id": "ash", "label": "Ash", "tags": ["male"] },
+        { "id": "coral", "label": "Coral", "tags": ["female", "bright"] },
+        { "id": "echo", "label": "Echo", "tags": ["male"] },
+        { "id": "fable", "label": "Fable", "tags": ["british"] },
+        { "id": "nova", "label": "Nova", "tags": ["female"] },
+        { "id": "onyx", "label": "Onyx", "tags": ["male", "deep"] },
+        { "id": "sage", "label": "Sage", "tags": ["female", "calm"] },
+        { "id": "shimmer", "label": "Shimmer", "tags": ["female"] },
+        { "id": "verse", "label": "Verse", "tags": ["male", "expressive"] }
+      ],
+      "supports": ["streaming", "style_prompt", "speed"]
+    },
+    {
+      "id": "deepgram",
+      "label": "Deepgram Aura",
+      "kind": "api",
+      "wire": "deepgram",
+      "base_url": "https://api.deepgram.com/v1/speak",
+      "key_env": "DEEPGRAM_API_KEY",
+      "docs": "https://developers.deepgram.com/docs/tts-models",
+      "blurb": "Built for realtime conversation. Very low first-audio latency.",
+      "models": [
+        { "id": "aura-2", "label": "aura-2", "price": 30 },
+        { "id": "aura-1", "label": "aura-1", "price": 30 }
+      ],
+      "voices": [
+        { "id": "aura-2-thalia-en", "label": "Thalia", "tags": ["en", "female"] },
+        { "id": "aura-2-andromeda-en", "label": "Andromeda", "tags": ["en", "female"] },
+        { "id": "aura-2-apollo-en", "label": "Apollo", "tags": ["en", "male"] },
+        { "id": "aura-asteria-en", "label": "Asteria (v1)", "tags": ["en", "female"] },
+        { "id": "aura-orion-en", "label": "Orion (v1)", "tags": ["en", "male"] },
+        { "id": "aura-stella-en", "label": "Stella (v1)", "tags": ["en", "female"] }
+      ],
+      "supports": ["streaming", "speed"]
+    },
+    {
+      "id": "cartesia",
+      "label": "Cartesia Sonic",
+      "kind": "api",
+      "wire": "cartesia",
+      "base_url": "https://api.cartesia.ai/tts/bytes",
+      "key_env": "CARTESIA_API_KEY",
+      "docs": "https://docs.cartesia.ai",
+      "blurb": "Sonic models tuned for sub-100ms voice agents.",
+      "models": [
+        { "id": "sonic-2", "label": "sonic-2", "price": 40 },
+        { "id": "sonic-turbo", "label": "sonic-turbo", "price": 40 }
+      ],
+      "voices": [
+        { "id": "694f9389-aac1-45b6-b726-9d9369183238", "label": "Sarah", "tags": ["en", "female"] },
+        { "id": "a0e99841-438c-4a64-b679-ae501e7d6091", "label": "Barbershop Man", "tags": ["en", "male"] },
+        { "id": "79a125e8-cd45-4c13-8a67-188112f4dd22", "label": "British Lady", "tags": ["en-gb"] },
+        { "id": "b7d50908-b17c-442d-ad8d-810c63997ed9", "label": "California Girl", "tags": ["en"] },
+        { "id": "f786b574-daa5-4673-aa0c-cbe3e85341a2", "label": "Katie", "tags": ["en"] }
+      ],
+      "supports": ["streaming", "dynamic_voices", "emotion"]
+    },
+    {
+      "id": "edge",
+      "label": "Edge neural (keyless)",
+      "kind": "oss",
+      "wire": "edge",
+      "key_env": null,
+      "docs": "https://github.com/rany2/edge-tts",
+      "blurb": "Free Microsoft neural voices. The zero-key default.",
+      "models": [{ "id": "edge-neural", "label": "edge-neural", "price": 0 }],
+      "voices": [
+        { "id": "en-US-AvaNeural", "label": "Ava", "tags": ["en-us", "female", "warm"] },
+        { "id": "en-US-AndrewNeural", "label": "Andrew", "tags": ["en-us", "male"] },
+        { "id": "en-US-EmmaNeural", "label": "Emma", "tags": ["en-us", "female"] },
+        { "id": "en-US-BrianNeural", "label": "Brian", "tags": ["en-us", "male"] },
+        { "id": "en-GB-SoniaNeural", "label": "Sonia", "tags": ["en-gb", "female"] },
+        { "id": "en-GB-RyanNeural", "label": "Ryan", "tags": ["en-gb", "male"] },
+        { "id": "en-IN-NeerjaNeural", "label": "Neerja", "tags": ["en-in", "female"] },
+        { "id": "en-IN-PrabhatNeural", "label": "Prabhat", "tags": ["en-in", "male"] },
+        { "id": "hi-IN-SwaraNeural", "label": "Swara", "tags": ["hi", "female"] },
+        { "id": "es-ES-ElviraNeural", "label": "Elvira", "tags": ["es", "female"] },
+        { "id": "fr-FR-DeniseNeural", "label": "Denise", "tags": ["fr", "female"] },
+        { "id": "de-DE-KatjaNeural", "label": "Katja", "tags": ["de", "female"] },
+        { "id": "ja-JP-NanamiNeural", "label": "Nanami", "tags": ["ja", "female"] },
+        { "id": "zh-CN-XiaoxiaoNeural", "label": "Xiaoxiao", "tags": ["zh", "female"] }
+      ],
+      "supports": ["multilingual", "speed", "pitch"]
+    },
+    {
+      "id": "piper",
+      "label": "Piper (local)",
+      "kind": "oss",
+      "wire": "openai",
+      "base_url": "http://localhost:8002/v1",
+      "key_env": null,
+      "docs": "https://github.com/rhasspy/piper",
+      "blurb": "Offline, tiny, CPU-friendly. Via an OpenAI-compatible TTS server.",
+      "models": [{ "id": "piper", "label": "piper", "price": 0 }],
+      "voices": [{ "id": "en_US-amy-medium", "label": "Amy", "tags": ["en", "offline"] }],
+      "supports": ["offline"]
+    },
+    {
+      "id": "mock",
+      "label": "Mock tone",
+      "kind": "local",
+      "wire": "mock",
+      "key_env": null,
+      "docs": "",
+      "blurb": "Generates a short chime WAV. Proves the audio path with no network.",
+      "models": [{ "id": "mock-1", "label": "mock-1", "price": 0 }],
+      "voices": [{ "id": "tone", "label": "Tone", "tags": ["beep"] }],
+      "supports": []
+    }
+  ]
+}
